@@ -1,0 +1,4 @@
+// Project-wide settings. Machine-specific values (your Apple Developer Team ID)
+// live in Local.xcconfig, which is gitignored. Copy Local.xcconfig.example to
+// Local.xcconfig and fill it in.
+#include? "Local.xcconfig"

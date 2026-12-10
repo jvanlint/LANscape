@@ -7,7 +7,9 @@
 set -euo pipefail
 
 PROFILE="${NOTARY_PROFILE:-LANscape-notary}"
-TEAM_ID="952LYY5FW2"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TEAM_ID="$(awk -F= '/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=/ { gsub(/[[:space:];]/, "", $2); print $2 }' "$ROOT/Config/Local.xcconfig" 2>/dev/null || true)"
+[[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "Set DEVELOPMENT_TEAM in Config/Local.xcconfig (copy Config/Local.xcconfig.example)." >&2; exit 1; }
 
 read -r -p "Apple ID email: " APPLE_ID
 xcrun notarytool store-credentials "$PROFILE" --apple-id "$APPLE_ID" --team-id "$TEAM_ID"

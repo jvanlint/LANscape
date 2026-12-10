@@ -6,7 +6,7 @@ Requires macOS 27 and a UniFi Network API key (Settings → Control Plane → In
 
 ## Building
 
-Open `LANscape.xcodeproj` in Xcode 27 and run the **LANscape** scheme. ⌘U runs the Swift Testing suite.
+Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Apple Developer Team ID (the file is gitignored). Then open `LANscape.xcodeproj` in Xcode 27 and run the **LANscape** scheme. ⌘U runs the Swift Testing suite.
 
 ## Releasing
 

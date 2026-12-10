@@ -14,3 +14,6 @@ build/
 *.mobileprovision
 
 .DS_Store
+
+# Machine-specific signing settings
+Config/Local.xcconfig

@@ -12,7 +12,6 @@ set -euo pipefail
 
 APP="LANscape"
 SCHEME="LANscape"
-TEAM_ID="952LYY5FW2"
 NOTARY_PROFILE="${NOTARY_PROFILE:-LANscape-notary}"
 SPARKLE_ACCOUNT="LANscape"          # Keychain account holding the EdDSA private key
 REPO="jvanlint/LANscape"
@@ -21,6 +20,8 @@ APPCAST="docs/appcast.xml"          # served at https://jvanlint.github.io/LANsc
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build"
 cd "$ROOT"
+TEAM_ID="$(awk -F= '/^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=/ { gsub(/[[:space:];]/, "", $2); print $2 }' "$ROOT/Config/Local.xcconfig" 2>/dev/null || true)"
+[[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "Set DEVELOPMENT_TEAM in Config/Local.xcconfig (copy Config/Local.xcconfig.example)." >&2; exit 1; }
 
 step() { printf '\n\033[1;34m▸ %s\033[0m\n' "$*"; }
 fail() { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
@@ -80,11 +81,12 @@ step "Archiving"
 xcodebuild archive -project "$APP.xcodeproj" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=macOS' -archivePath "$BUILD/$APP.xcarchive" \
   -derivedDataPath "$BUILD/DerivedData" -allowProvisioningUpdates -quiet \
-  MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+  DEVELOPMENT_TEAM="$TEAM_ID" MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
 
 step "Exporting with Developer ID"
+sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" scripts/ExportOptions.plist > "$BUILD/ExportOptions.plist"
 xcodebuild -exportArchive -archivePath "$BUILD/$APP.xcarchive" \
-  -exportOptionsPlist scripts/ExportOptions.plist -exportPath "$BUILD/export" \
+  -exportOptionsPlist "$BUILD/ExportOptions.plist" -exportPath "$BUILD/export" \
   -allowProvisioningUpdates -quiet
 APP_PATH="$BUILD/export/$APP.app"
 
