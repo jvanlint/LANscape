@@ -44,7 +44,7 @@ if (( ! DRY_RUN )); then
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && fail "Tag $TAG already exists."
   gh auth status >/dev/null 2>&1 || fail "Run 'gh auth login' first."
 fi
-SIGN_ID="$(security find-identity -v -p codesigning | awk -v t="($TEAM_ID)" '/Developer ID Application/ && index($0, t) { print $2; exit }')"
+SIGN_ID="$(security find-identity -v -p codesigning | awk -v t="($TEAM_ID)" '/Developer ID Application/ && index($0, t) && !found { print $2; found = 1 }')"
 [[ -n "$SIGN_ID" ]] || fail "No 'Developer ID Application' certificate for team $TEAM_ID in the Keychain."
 xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
   || fail "Notary profile '$NOTARY_PROFILE' not found. Run scripts/setup-notary.sh."
@@ -73,8 +73,9 @@ xcodebuild -exportArchive -archivePath "$BUILD/$APP.xcarchive" \
 APP_PATH="$BUILD/export/$APP.app"
 
 codesign --verify --deep --strict "$APP_PATH"
-codesign -dv "$APP_PATH" 2>&1 | grep -q "flags=.*runtime" || fail "Hardened runtime is not enabled."
-codesign -dv --verbose=2 "$APP_PATH" 2>&1 | grep -q "Authority=Developer ID Application" || fail "App isn't signed with Developer ID."
+SIGNATURE="$(codesign -dv --verbose=2 "$APP_PATH" 2>&1)"
+[[ "$SIGNATURE" == *"(runtime)"* ]] || fail "Hardened runtime is not enabled."
+[[ "$SIGNATURE" == *"Authority=Developer ID Application"* ]] || fail "App isn't signed with Developer ID."
 
 # ── Notarise the app ─────────────────────────────────────────────────────────
 step "Notarising app"
