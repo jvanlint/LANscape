@@ -12,18 +12,23 @@ Open `LANscape.xcodeproj` in Xcode 27 and run the **LANscape** scheme. ⌘U runs
 
 Releases are signed with a Developer ID certificate, notarised by Apple, stapled, and published as GitHub Releases (DMG + zip + SHA-256 checksums).
 
+Installed copies update themselves with [Sparkle 2](https://sparkle-project.org). The release script signs the zip with an EdDSA key and adds it to `docs/appcast.xml`, which GitHub Pages serves at `https://jvanlint.github.io/LANscape/appcast.xml`. The appcast is only updated after the GitHub Release exists, so the download link is never broken.
+
 One-time setup on the release Mac:
 
 ```sh
-scripts/setup-notary.sh      # stores notarisation credentials in the Keychain
-gh auth login                # if not already signed in
+scripts/setup-notary.sh        # stores notarisation credentials in the Keychain
+scripts/setup-sparkle-keys.sh  # creates the Sparkle signing key; writes the public key to Config/Info.plist
+gh auth login                  # if not already signed in
 ```
+
+Back up the Sparkle private key (the setup script prints how). If it's lost, installed copies can't accept further updates.
 
 Then, from a clean `main`:
 
 ```sh
 scripts/release.sh 1.0.0             # test, archive, sign, notarise, tag v1.0.0, publish
-scripts/release.sh 1.0.1 --draft     # publish as a draft release
+scripts/release.sh 1.0.1 --draft     # publish as a draft release (appcast not updated)
 scripts/release.sh 1.0.1 --dry-run   # everything except tagging and publishing
 ```
 

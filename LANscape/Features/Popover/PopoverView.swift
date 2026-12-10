@@ -31,9 +31,11 @@ struct PopoverView: View {
 #Preview("Overview") {
     PopoverView()
         .environment(PreviewData.store)
+        .environment(AppUpdater(preview: "1.1.0"))
 }
 
 #Preview("Not configured") {
     PopoverView()
         .environment(NetworkStore(preview: nil, history: nil, configured: false))
+        .environment(AppUpdater(preview: nil))
 }

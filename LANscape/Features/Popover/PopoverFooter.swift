@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Last-updated time, a link to the UniFi web UI, and the app menu.
+/// Last-updated time, an update badge, a link to the UniFi web UI, and the app menu.
 struct PopoverFooter: View {
     @Environment(NetworkStore.self) private var store
+    @Environment(AppUpdater.self) private var updater
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openURL) private var openURL
 
@@ -13,7 +14,9 @@ struct PopoverFooter: View {
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if store.isConfigured, store.config.webURL != nil {
+            if let version = updater.pendingVersion {
+                UpdateBadge(version: version, action: updater.checkForUpdates)
+            } else if store.isConfigured, store.config.webURL != nil {
                 Button("Open UniFi ↗", action: openUniFi)
                     .buttonStyle(.link)
                     .font(.caption.weight(.medium))
@@ -22,6 +25,8 @@ struct PopoverFooter: View {
             Menu("LANscape Options", systemImage: "gearshape") {
                 Button("Settings…", action: showSettings).keyboardShortcut(",")
                 Button("Refresh Now", action: store.refreshNow).keyboardShortcut("r")
+                Button("Check for Updates…", action: updater.checkForUpdates)
+                    .disabled(!updater.canCheckForUpdates)
                 Divider()
                 Button("Quit LANscape", action: quit).keyboardShortcut("q")
             }

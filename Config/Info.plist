@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Sparkle 2 auto-updates. Merged with the Info.plist Xcode generates from build settings. -->
+	<key>SUFeedURL</key>
+	<string>https://jvanlint.github.io/LANscape/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>REPLACE_WITH_PUBLIC_KEY</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<!-- Required for sandboxed apps: installs through Sparkle's XPC installer service. -->
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+</dict>
+</plist>

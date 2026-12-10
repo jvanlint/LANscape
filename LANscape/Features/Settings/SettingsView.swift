@@ -6,6 +6,7 @@ struct SettingsView: View {
             Tab("Connection", systemImage: "network") { ConnectionSettings() }
             Tab("Notifications", systemImage: "bell.badge") { NotificationSettings() }
             Tab("Menu Bar", systemImage: "menubar.rectangle") { MenuBarSettings() }
+            Tab("Updates", systemImage: "arrow.down.circle") { UpdateSettings() }
         }
         .frame(width: 500)
         .fixedSize(horizontal: false, vertical: true)
@@ -15,4 +16,5 @@ struct SettingsView: View {
 #Preview {
     SettingsView()
         .environment(PreviewData.store)
+        .environment(AppUpdater(preview: nil))
 }

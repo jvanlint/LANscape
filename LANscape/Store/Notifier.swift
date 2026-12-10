@@ -206,4 +206,15 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     ) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
     }
+
+    /// Clicking the update notification opens Sparkle's update window.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard response.notification.request.identifier == AppUpdater.notificationID else { return }
+        await MainActor.run {
+            NotificationCenter.default.post(name: AppUpdater.showUpdateNotification, object: nil)
+        }
+    }
 }

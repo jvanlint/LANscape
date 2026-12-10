@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
-# Builds, signs (Developer ID), notarises and publishes LANscape as a GitHub Release.
+# Builds, signs (Developer ID), notarises and publishes LANscape as a GitHub Release,
+# then adds it to the Sparkle appcast on GitHub Pages so installed copies update.
 #
-#   scripts/release.sh 1.0.0             # full release
-#   scripts/release.sh 1.0.0 --draft     # GitHub release saved as a draft
-#   scripts/release.sh 1.0.0 --dry-run   # build, sign, notarise; no tag or release
-#   scripts/release.sh 1.0.0 --skip-tests
+#   scripts/release.sh 1.1.0             # full release + appcast
+#   scripts/release.sh 1.1.0 --draft     # draft GitHub release; appcast NOT updated
+#   scripts/release.sh 1.1.0 --dry-run   # build, sign, notarise, generate appcast locally only
+#   scripts/release.sh 1.1.0 --skip-tests
 #
-# One-time setup: scripts/setup-notary.sh
+# One-time setup: scripts/setup-notary.sh and scripts/setup-sparkle-keys.sh
 set -euo pipefail
 
 APP="LANscape"
 SCHEME="LANscape"
 TEAM_ID="952LYY5FW2"
 NOTARY_PROFILE="${NOTARY_PROFILE:-LANscape-notary}"
+SPARKLE_ACCOUNT="LANscape"          # Keychain account holding the EdDSA private key
+REPO="jvanlint/LANscape"
+APPCAST="docs/appcast.xml"          # served at https://jvanlint.github.io/LANscape/appcast.xml
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build"
@@ -43,6 +47,8 @@ if (( ! DRY_RUN )); then
   [[ "$(git branch --show-current)" == "main" ]] || fail "Release from main."
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && fail "Tag $TAG already exists."
   gh auth status >/dev/null 2>&1 || fail "Run 'gh auth login' first."
+  git fetch -q origin main
+  [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || fail "main isn't in sync with origin/main. Pull or push first."
 fi
 SIGN_ID="$(security find-identity -v -p codesigning | awk -v t="($TEAM_ID)" '/Developer ID Application/ && index($0, t) && !found { print $2; found = 1 }')"
 [[ -n "$SIGN_ID" ]] || fail "No 'Developer ID Application' certificate for team $TEAM_ID in the Keychain."
@@ -51,6 +57,16 @@ xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
 echo "Version $VERSION (build $BUILD_NUMBER)"
 
 rm -rf "$BUILD"; mkdir -p "$BUILD"
+
+# Sparkle's tools come with the Swift package.
+xcodebuild -resolvePackageDependencies -project "$APP.xcodeproj" -scheme "$SCHEME" \
+  -derivedDataPath "$BUILD/DerivedData" -quiet
+SPARKLE_BIN="$BUILD/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin"
+[[ -x "$SPARKLE_BIN/generate_appcast" ]] || fail "Sparkle tools not found at $SPARKLE_BIN."
+PLIST_KEY="$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' Config/Info.plist)"
+KEYCHAIN_KEY="$("$SPARKLE_BIN/generate_keys" --account "$SPARKLE_ACCOUNT" -p 2>/dev/null || true)"
+[[ -n "$KEYCHAIN_KEY" ]] || fail "No Sparkle key '$SPARKLE_ACCOUNT' in the Keychain. Run scripts/setup-sparkle-keys.sh."
+[[ "$PLIST_KEY" == "$KEYCHAIN_KEY" ]] || fail "SUPublicEDKey in Config/Info.plist doesn't match the Keychain key."
 
 # ── Test ─────────────────────────────────────────────────────────────────────
 if (( ! SKIP_TESTS )); then
@@ -103,9 +119,28 @@ spctl -a -t open --context context:primary-signature -vv "$DMG"
 
 ( cd "$BUILD" && shasum -a 256 "$(basename "$DMG")" "$(basename "$ZIP")" > SHA256SUMS.txt )
 
+# Signs the zip with the Sparkle key and adds it to a copy of the appcast.
+# Release notes (HTML, no <body>) are embedded in the update window.
+make_appcast() {
+  local notes_html="$1" dir="$BUILD/appcast"
+  rm -rf "$dir"; mkdir -p "$dir"
+  cp "$APPCAST" "$dir/appcast.xml"
+  cp "$ZIP" "$dir/"
+  printf '%s\n' "$notes_html" > "$dir/$APP-$VERSION.html"
+  "$SPARKLE_BIN/generate_appcast" "$dir" --account "$SPARKLE_ACCOUNT" \
+    --download-url-prefix "https://github.com/$REPO/releases/download/$TAG/" \
+    --link "https://github.com/$REPO" \
+    --full-release-notes-url "https://github.com/$REPO/releases" \
+    --maximum-versions 10
+  grep -q "sparkle:edSignature" "$dir/appcast.xml" || fail "Appcast has no EdDSA signature."
+  grep -q "<sparkle:version>$BUILD_NUMBER</sparkle:version>" "$dir/appcast.xml" || fail "Appcast is missing build $BUILD_NUMBER."
+}
+
 if (( DRY_RUN )); then
+  step "Generating appcast (local only)"
+  make_appcast "<p>Dry run of $APP $VERSION.</p>"
   step "Dry run complete"
-  echo "Artifacts in $BUILD:"; ls -1 "$DMG" "$ZIP" "$BUILD/SHA256SUMS.txt"
+  echo "Artifacts in $BUILD:"; ls -1 "$DMG" "$ZIP" "$BUILD/SHA256SUMS.txt" "$BUILD/appcast/appcast.xml"
   exit 0
 fi
 
@@ -115,6 +150,25 @@ git tag -a "$TAG" -m "$APP $VERSION"
 git push origin "$TAG"
 gh release create "$TAG" "$DMG" "$ZIP" "$BUILD/SHA256SUMS.txt" \
   --title "$APP $VERSION" --generate-notes --verify-tag $DRAFT
+RELEASE_URL="$(gh release view "$TAG" --json url -q .url)"
+
+if [[ -n "$DRAFT" ]]; then
+  step "Released $TAG as a draft"
+  echo "$RELEASE_URL"
+  echo "The appcast was NOT updated: draft downloads aren't public. Publish a non-draft release to ship it to installed copies."
+  exit 0
+fi
+
+# ── Appcast (after the download exists, so no one is offered a broken link) ─
+step "Updating Sparkle appcast"
+NOTES_MD="$(gh release view "$TAG" --json body -q .body)"
+NOTES_HTML="$(gh api markdown -f text="$NOTES_MD" -f mode=gfm -f context="$REPO")"
+make_appcast "$NOTES_HTML"
+cp "$BUILD/appcast/appcast.xml" "$APPCAST"
+git add "$APPCAST"
+git commit -q -m "Update appcast for $TAG"
+git push -q origin main
 
 step "Released $TAG"
-gh release view "$TAG" --json url -q .url
+echo "$RELEASE_URL"
+echo "Appcast: https://jvanlint.github.io/LANscape/appcast.xml (GitHub Pages takes about a minute to refresh)"
