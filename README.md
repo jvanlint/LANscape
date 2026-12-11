@@ -14,6 +14,8 @@ Releases are signed with a Developer ID certificate, notarised by Apple, stapled
 
 Installed copies update themselves with [Sparkle 2](https://sparkle-project.org). The release script signs the zip with an EdDSA key and adds it to `docs/appcast.xml`, which GitHub Pages serves at `https://jvanlint.github.io/LANscape/appcast.xml`. The appcast is only updated after the GitHub Release exists, so the download link is never broken.
 
+The website at `https://jvanlint.github.io/LANscape/` is `docs/index.html` (plain HTML and CSS, no build step). Each release also uploads unversioned `LANscape.dmg` and `LANscape.zip`, so the site's buttons link to `releases/latest/download/…`; the script updates the version shown on the page in the same commit as the appcast.
+
 One-time setup on the release Mac:
 
 ```sh

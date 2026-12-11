@@ -16,6 +16,7 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-LANscape-notary}"
 SPARKLE_ACCOUNT="LANscape"          # Keychain account holding the EdDSA private key
 REPO="jvanlint/LANscape"
 APPCAST="docs/appcast.xml"          # served at https://jvanlint.github.io/LANscape/appcast.xml
+SITE="docs/index.html"              # served at https://jvanlint.github.io/LANscape/
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="$ROOT/build"
@@ -121,6 +122,13 @@ spctl -a -t open --context context:primary-signature -vv "$DMG"
 
 ( cd "$BUILD" && shasum -a 256 "$(basename "$DMG")" "$(basename "$ZIP")" > SHA256SUMS.txt )
 
+# Unversioned copies, so the website can link to .../releases/latest/download/LANscape.dmg.
+LATEST_DMG="$BUILD/latest/$APP.dmg"
+LATEST_ZIP="$BUILD/latest/$APP.zip"
+mkdir -p "$BUILD/latest"
+cp "$DMG" "$LATEST_DMG"
+cp "$ZIP" "$LATEST_ZIP"
+
 # Signs the zip with the Sparkle key and adds it to a copy of the appcast.
 # Release notes (HTML, no <body>) are embedded in the update window.
 make_appcast() {
@@ -150,7 +158,7 @@ fi
 step "Tagging $TAG and publishing GitHub Release"
 git tag -a "$TAG" -m "$APP $VERSION"
 git push origin "$TAG"
-gh release create "$TAG" "$DMG" "$ZIP" "$BUILD/SHA256SUMS.txt" \
+gh release create "$TAG" "$DMG" "$ZIP" "$LATEST_DMG" "$LATEST_ZIP" "$BUILD/SHA256SUMS.txt" \
   --title "$APP $VERSION" --generate-notes --verify-tag $DRAFT
 RELEASE_URL="$(gh release view "$TAG" --json url -q .url)"
 
@@ -167,10 +175,16 @@ NOTES_MD="$(gh release view "$TAG" --json body -q .body)"
 NOTES_HTML="$(gh api markdown -f text="$NOTES_MD" -f mode=gfm -f context="$REPO")"
 make_appcast "$NOTES_HTML"
 cp "$BUILD/appcast/appcast.xml" "$APPCAST"
-git add "$APPCAST"
-git commit -q -m "Update appcast for $TAG"
+
+step "Updating website version"
+sed -E -i '' "s#(<span class=\"version\">)[^<]*(</span>)#\1$VERSION\2#g" "$SITE"
+grep -q "<span class=\"version\">$VERSION</span>" "$SITE" || fail "Couldn't set the version in $SITE."
+
+git add "$APPCAST" "$SITE"
+git commit -q -m "Update appcast and website for $TAG"
 git push -q origin main
 
 step "Released $TAG"
 echo "$RELEASE_URL"
 echo "Appcast: https://jvanlint.github.io/LANscape/appcast.xml (GitHub Pages takes about a minute to refresh)"
+echo "Website: https://jvanlint.github.io/LANscape/"

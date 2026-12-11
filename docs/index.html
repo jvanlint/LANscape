@@ -3,10 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LANscape</title>
-<meta http-equiv="refresh" content="0; url=https://github.com/jvanlint/LANscape/releases/latest">
+<title>LANscape: UniFi status in your Mac's menu bar</title>
+<meta name="description" content="LANscape is a free, open-source macOS menu bar app that shows live status from your UniFi console: internet latency, Wi-Fi channels, clients and events.">
+<meta name="theme-color" content="#141E3C">
+<meta property="og:title" content="LANscape">
+<meta property="og:description" content="Your UniFi network, one click away. A free macOS menu bar app for UniFi consoles.">
+<meta property="og:image" content="https://jvanlint.github.io/LANscape/assets/icon-256.png">
+<meta property="og:url" content="https://jvanlint.github.io/LANscape/">
+<link rel="icon" type="image/png" href="assets/icon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<p>LANscape downloads are on <a href="https://github.com/jvanlint/LANscape/releases/latest">GitHub Releases</a>.</p>
+
+<header class="hero">
+  <nav class="nav wrap" aria-label="Main">
+    <a class="brand" href="#top" id="top">
+      <img src="assets/icon-64.png" width="32" height="32" alt="">
+      <span>LANscape</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#setup">Setup</a>
+      <a href="https://github.com/jvanlint/LANscape">GitHub ↗</a>
+      <a class="pill" href="#download">Download</a>
+    </div>
+  </nav>
+
+  <div class="hero-content wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">UniFi status in your menu bar</p>
+      <h1>Your UniFi network,<br>one click away.</h1>
+      <p class="lede">LANscape lives in your Mac's menu bar and shows live status from your UniFi console: internet latency, Wi‑Fi channels, clients and events, with alerts that explain what happened, not just that it happened.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://github.com/jvanlint/LANscape/releases/latest/download/LANscape.dmg">
+          <span class="btn-icon" aria-hidden="true">↓</span>
+          <span><strong>Download for Mac</strong><small>Latest release · v<span class="version">1.1.1</span> · DMG</small></span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/jvanlint/LANscape"><strong>View on GitHub ↗</strong></a>
+      </div>
+      <p class="meta">macOS 27 or later · Signed &amp; notarised by Apple · Free and open source · Updates itself</p>
+    </div>
+    <img class="hero-shot" src="assets/hero-popover.png" width="560" height="790"
+         alt="The LANscape popover open below its menu bar icon, showing internet latency, client counts and access points.">
+  </div>
+</header>
+
+<main>
+  <section id="features" class="section">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h2>Everything your console knows,<br>without opening a browser.</h2>
+      <p class="section-lede">LANscape reads your UniFi console's local Network API every 30 seconds and turns it into a compact, glanceable view, with the reasoning a network engineer would add.</p>
+
+      <div class="cards">
+        <article class="card" style="--accent:#4C8DFF">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9"/></svg></div>
+          <h3>Internet health at a glance</h3>
+          <p>Live latency, throughput, packet loss and a 24‑hour sparkline. Catch ISP spikes before anyone in the house notices.</p>
+        </article>
+        <article class="card" style="--accent:#9B7CFF">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r="1.2" class="fill"/></svg></div>
+          <h3>Wi‑Fi channel map</h3>
+          <p>Every access point's channels and airtime across 2.4, 5 and 6 GHz. Overlaps are flagged, along with which radio to change.</p>
+        </article>
+        <article class="card" style="--accent:#2BD4A4">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="M1.5 18h17"/><rect x="18" y="9" width="4.5" height="9" rx="1"/></svg></div>
+          <h3>Clients and roaming</h3>
+          <p>Search every client by name, IP or MAC. Weak signals, poor experience scores and devices that roam too often rise to the top.</p>
+        </article>
+        <article class="card" style="--accent:#FF9F43">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <h3>Events that explain themselves</h3>
+          <p>Channel changes, devices going offline, radar DFS hops and threats, in plain language and with the likely cause.</p>
+        </article>
+        <article class="card" style="--accent:#FF5C8A">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div>
+          <h3>Notifications that matter</h3>
+          <p>Latency thresholds, offline devices and new clients, with quiet hours and an overnight summary. Click one to jump to the detail.</p>
+        </article>
+        <article class="card" id="privacy" style="--accent:#34C759">
+          <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div>
+          <h3>Private and read‑only</h3>
+          <p>Talks only to your console on your own network. Your API key stays in the Keychain, and LANscape never changes a setting.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots" class="section section-gradient">
+    <div class="wrap center">
+      <p class="eyebrow">A closer look</p>
+      <h2>Five tabs. One popover.</h2>
+      <p class="section-lede">Overview, Internet, Wi‑Fi, Clients and Events. Each tab answers one question about your network, and the menu bar icon tells you when to look.</p>
+    </div>
+    <div class="wrap shots">
+      <figure>
+        <figcaption><strong>Is it my network or my ISP?</strong>Seven days of latency with every spike marked, and patterns spelled out, like spikes that only happen overnight.</figcaption>
+        <img src="assets/tab-internet.png" width="424" height="805" loading="lazy" alt="The Internet tab: a seven-day latency chart, speed test results and recent latency alerts.">
+      </figure>
+      <figure>
+        <figcaption><strong>Which radio is in the way?</strong>A channel map of every AP, with overlaps called out and a one‑click jump to the setting in UniFi.</figcaption>
+        <img src="assets/tab-wifi.png" width="424" height="791" loading="lazy" alt="The Wi-Fi tab: a 5 GHz and 2.4 GHz channel map with an overlap warning, and the list of Wi-Fi networks.">
+      </figure>
+      <figure>
+        <figcaption><strong>What happened while I was out?</strong>Threats blocked, roams, drops and changes, grouped by day so the important ones aren't lost.</figcaption>
+        <img src="assets/tab-events.png" width="424" height="616" loading="lazy" alt="The Events tab: totals for threats, roams and Wi-Fi drops, and a timeline of today's and yesterday's events.">
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="wrap">
+      <p class="eyebrow">Menu bar and alerts</p>
+      <h2>Quiet until it shouldn't be.</h2>
+      <p class="section-lede">Choose what the menu bar shows: latency, throughput or just an icon. Its dot always reflects overall health, and notifications say what changed and why.</p>
+      <div class="alerts-row">
+        <img src="assets/menubar-states.png" width="760" height="292" loading="lazy" alt="The five menu bar item states: latency, throughput, icon only, warning and offline.">
+        <img src="assets/notifications.png" width="400" height="334" loading="lazy" alt="Example notifications: high latency, an access point going offline, and an overnight summary.">
+      </div>
+    </div>
+  </section>
+
+  <section id="setup" class="section">
+    <div class="wrap">
+      <p class="eyebrow">Setup</p>
+      <h2>Running in under two minutes.</h2>
+      <ol class="cards steps">
+        <li class="card" style="--accent:#4C8DFF"><span class="step-num">1</span><h3>Download and open</h3><p>Drag LANscape to Applications. It's signed and notarised, so it opens without warnings.</p></li>
+        <li class="card" style="--accent:#9B7CFF"><span class="step-num">2</span><h3>Create an API key</h3><p>In UniFi Network, go to Settings → Control Plane → Integrations and create a key.</p></li>
+        <li class="card" style="--accent:#2BD4A4"><span class="step-num">3</span><h3>Paste it in Settings</h3><p>Enter your console's address and the key. LANscape stores it in your Keychain and starts polling.</p></li>
+      </ol>
+      <p class="fineprint">Works with UniFi consoles that offer the local Network API: UDM, UDM Pro / SE, UDR and Cloud Gateways. Requires macOS 27.</p>
+    </div>
+  </section>
+
+  <section id="download" class="section section-cta">
+    <div class="wrap">
+      <div class="cta-card">
+        <img src="assets/icon-256.png" width="128" height="128" alt="LANscape app icon">
+        <h2>Get LANscape</h2>
+        <p class="section-lede">Free and open source. Download the latest release from GitHub; after that, LANscape keeps itself up to date.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="https://github.com/jvanlint/LANscape/releases/latest/download/LANscape.dmg">
+            <span class="btn-icon" aria-hidden="true">↓</span>
+            <span><strong>Download .dmg</strong><small>v<span class="version">1.1.1</span> · Latest release</small></span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/jvanlint/LANscape/releases/latest/download/LANscape.zip">
+            <span><strong>Download .zip</strong><small>Same app, no installer</small></span>
+          </a>
+          <a class="btn btn-tertiary" href="https://github.com/jvanlint/LANscape/releases"><strong>All releases on GitHub ↗</strong></a>
+        </div>
+        <p class="meta">Requires macOS 27 · Signed &amp; notarised · <a href="https://github.com/jvanlint/LANscape/releases/latest">SHA‑256 checksums and release notes</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <strong>LANscape © 2026</strong>
+      <p>Not affiliated with Ubiquiti Inc. UniFi is a trademark of Ubiquiti Inc.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/jvanlint/LANscape">GitHub</a>
+      <a href="https://github.com/jvanlint/LANscape/releases">Releases</a>
+      <a href="https://github.com/jvanlint/LANscape/issues">Report an issue</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+  </div>
+</footer>
+
 </body>
 </html>
